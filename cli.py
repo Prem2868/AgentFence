@@ -43,11 +43,11 @@ def main(argv: list[str] | None = None) -> int:
                 except (json.JSONDecodeError, PolicyError) as exc:
                     print(f"agentfence: event line {line_number}: {exc}", file=sys.stderr)
                     return 2
+    except BrokenPipeError:
+        return 0
     except (OSError, UnicodeError, json.JSONDecodeError, PolicyError) as exc:
         print(f"agentfence: {exc}", file=sys.stderr)
         return 2
-    except BrokenPipeError:
-        return 0
 
     return 1 if matched_fail_on else 0
 

@@ -8,6 +8,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from agentfence import PolicyError, evaluate  # noqa: E402
+from cli import main  # noqa: E402
 
 
 def test_default_is_deny_and_secrets_are_not_emitted():
@@ -116,6 +117,19 @@ def test_cli_fail_on_modes(tmp_path, effect, fail_on, expected_returncode):
         capture_output=True, text=True,
     )
     assert proc.returncode == expected_returncode
+
+
+def test_cli_broken_pipe_returns_success(tmp_path, monkeypatch):
+    policy = tmp_path / "policy.json"
+    events = tmp_path / "events.jsonl"
+    policy.write_text('{"version":1}')
+    events.write_text('{"tool":"search","action":"query"}\n')
+
+    def raise_broken_pipe(*args, **kwargs):
+        raise BrokenPipeError
+
+    monkeypatch.setattr("builtins.print", raise_broken_pipe)
+    assert main(["--policy", str(policy), "--events", str(events)]) == 0
 
 
 @pytest.mark.parametrize(
