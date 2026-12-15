@@ -1,3 +1,4 @@
+import io
 import json
 import subprocess
 import sys
@@ -130,6 +131,16 @@ def test_cli_broken_pipe_returns_success(tmp_path, monkeypatch):
 
     monkeypatch.setattr("builtins.print", raise_broken_pipe)
     assert main(["--policy", str(policy), "--events", str(events)]) == 0
+
+
+def test_cli_stdin_remains_open_when_main_is_called_programmatically(tmp_path, monkeypatch):
+    policy = tmp_path / "policy.json"
+    policy.write_text('{"version":1,"rules":[{"tool":"search","action":"query","effect":"allow"}]}')
+    stream = io.StringIO('{"tool":"search","action":"query"}\n')
+    monkeypatch.setattr(sys, "stdin", stream)
+
+    assert main(["--policy", str(policy), "--events", "-"]) == 0
+    assert not stream.closed
 
 
 @pytest.mark.parametrize(

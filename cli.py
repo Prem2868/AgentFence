@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 
 from agentfence import PolicyError, evaluate
@@ -28,9 +29,13 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         policy = json.loads(Path(args.policy).read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-        source = sys.stdin if args.events == "-" else Path(args.events).open(encoding="utf-8")
+        source_context = (
+            nullcontext(sys.stdin)
+            if args.events == "-"
+            else Path(args.events).open(encoding="utf-8")
+        )
         matched_fail_on = False
-        with source:
+        with source_context as source:
             for line_number, line in enumerate(source, 1):
                 if not line.strip():
                     continue
