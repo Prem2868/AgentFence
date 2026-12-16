@@ -35,6 +35,11 @@ def test_non_finite_argument_numbers_are_rejected(value):
         evaluate({"version": 1}, {"tool": "calculate", "arguments": {"value": value}})
 
 
+def test_unpaired_surrogate_argument_raises_policy_error():
+    with pytest.raises(PolicyError, match="arguments must be JSON-serializable"):
+        evaluate({"version": 1}, {"tool": "search", "arguments": {"q": "\ud800"}})
+
+
 def test_allow_rule_matches_exact_tool_and_action():
     policy = {"version": 1, "rules": [{"tool": "search", "action": "query", "effect": "allow"}]}
     assert evaluate(policy, {"tool": "search", "action": "query"})["decision"] == "allow"

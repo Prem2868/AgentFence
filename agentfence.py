@@ -57,9 +57,9 @@ def _argument_digest(arguments: Any) -> str:
             ensure_ascii=False,
             allow_nan=False,
         )
-    except (TypeError, ValueError) as exc:
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    except (TypeError, ValueError, UnicodeError) as exc:
         raise PolicyError("arguments must be JSON-serializable") from exc
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def evaluate(policy: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
